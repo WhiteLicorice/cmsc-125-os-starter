@@ -77,6 +77,7 @@ KERNEL_DEFS = -DKTEST_BUILD_ID=\"$(BASE_ID)\"
 HAS_USER := $(if $(wildcard shell.c),1,)
 
 DISK_SRCS := $(wildcard disk/*.txt)
+DISK_LIST := $(BUILD)/disk-sources
 DISK_ARGS := -drive id=drive0,file=$(BUILD)/disk.tar,format=raw,if=none \
              -device virtio-blk-device,drive=drive0,bus=virtio-mmio-bus.0
 RUN_DRIVE := $(if $(HAS_USER),$(DISK_ARGS),)
@@ -143,7 +144,16 @@ $(BUILD)/ktest/$(CASE).boot$(BOOT).elf: $(SHELL_OBJ) FORCE
 # reaches the disk and stage 4 fails on macOS alone.
 TAR_BLOCKING := -b 20
 
-$(BUILD)/disk.tar: $(DISK_SRCS) | $(BUILD)
+# The disk-sources stamp records the names in DISK_SRCS. A deletion leaves no
+# prerequisite behind, so make alone cannot see that a file is gone. The stamp
+# changes when the set of names changes, and the image rebuilds then. An
+# ordinary make run writes the same list and leaves the image and its writes
+# alone.
+$(DISK_LIST): FORCE | $(BUILD)
+	@printf '%s\n' $(DISK_SRCS) > $@.tmp
+	@cmp -s $@.tmp $@ || mv $@.tmp $@
+
+$(BUILD)/disk.tar: $(DISK_SRCS) $(DISK_LIST) | $(BUILD)
 	@if [ -z "$(DISK_SRCS)" ]; then \
 	    tar cf $@ --format=ustar $(TAR_BLOCKING) -T /dev/null; \
 	else \
