@@ -25,7 +25,29 @@ here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/.." && pwd)"
 build="$root/build"
 logs="$build/logs"
-tmp="$build/tmp"
+
+usage() {
+    echo "usage: tests/run-tests.sh --stage N [--no-build]" >&2
+    echo "       tests/run-tests.sh --case NAME --source PATH --assertions M" >&2
+    echo "                              [--boots B] [--fault PATTERN] [--input PATH]" >&2
+    echo "                              [--no-build]" >&2
+}
+
+# A help request must not touch another run's files. Answer it before the
+# per-run directories and the cleanup trap exist.
+for arg in "$@"; do
+    case "$arg" in
+        -h|--help)
+            usage
+            exit 0
+            ;;
+    esac
+done
+
+# Each invocation gets its own image directory, so one run cannot delete
+# another run's case image. The directory goes on this run's exit.
+mkdir -p "$build"
+tmp="$(mktemp -d "$build/tmp.XXXXXX")"
 # The Unix socket limit is 108 bytes, so the console socket uses a short path
 # under TMPDIR.
 sock_dir="$(mktemp -d "${TMPDIR:-/tmp}/ktest.XXXXXX")"
@@ -83,13 +105,6 @@ client_pids=""
 # and the status it exited with.
 boot_self_exited=0
 boot_status=0
-
-usage() {
-    echo "usage: tests/run-tests.sh --stage N [--no-build]" >&2
-    echo "       tests/run-tests.sh --case NAME --source PATH --assertions M" >&2
-    echo "                              [--boots B] [--fault PATTERN] [--input PATH]" >&2
-    echo "                              [--no-build]" >&2
-}
 
 cleanup() {
     local status=$?
@@ -347,10 +362,6 @@ while [ $# -gt 0 ]; do
         --no-build)
             do_build=0
             shift
-            ;;
-        -h|--help)
-            usage
-            exit 0
             ;;
         *)
             echo "error: unknown argument: $1" >&2

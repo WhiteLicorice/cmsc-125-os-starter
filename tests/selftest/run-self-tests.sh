@@ -33,8 +33,8 @@ export KTEST_POLL="${KTEST_POLL:-0.1}"
 # caller's QEMU value, as the compiler fixtures carry CC.
 export KTEST_BASE_QEMU="${QEMU:-qemu-system-riscv32}"
 
-# The controller removes build/tmp on every exit path. Keep these backups
-# outside build/.
+# The controller removes its own image directory under build/ on every exit
+# path. Keep these backups outside build/.
 harness_tmp="$(mktemp -d)"
 kernel_src="$root/kernel.c"
 kernel_bak="$harness_tmp/kernel.c"
