@@ -25,6 +25,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/.." && pwd)"
 build="$root/build"
 logs="$build/logs"
+lock=""
 
 usage() {
     echo "usage: tests/run-tests.sh --stage N [--no-build]" >&2
@@ -121,6 +122,9 @@ cleanup() {
     qemu_pids=""
     rm -rf "$tmp"
     rm -rf "$sock_dir"
+    if [ -n "$lock" ]; then
+        rmdir "$lock" 2>/dev/null || true
+    fi
     exit "$status"
 }
 
@@ -377,6 +381,17 @@ if ! valid_boots "$case_boots"; then
     echo "error: --boots needs a positive integer (got '$case_boots')" >&2
     exit 2
 fi
+
+# The runs share build outputs, so two at once can break each other's build.
+# A directory lock works on Linux, macOS, and Windows. Cleanup removes only
+# this run's lock, so a stopped run never releases another run's.
+while [ -z "$lock" ]; do
+    if mkdir "$build/.suite-lock" 2>/dev/null; then
+        lock="$build/.suite-lock"
+    else
+        sleep 0.1
+    fi
+done
 
 # has_disk_sources is true when disk/ holds at least one .txt file.
 has_disk_sources() {
