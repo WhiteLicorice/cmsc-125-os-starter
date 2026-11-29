@@ -26,6 +26,7 @@ root="$(cd "$here/.." && pwd)"
 build="$root/build"
 logs="$build/logs"
 lock=""
+heartbeat_pid=""
 
 usage() {
     echo "usage: tests/run-tests.sh --stage N [--no-build]" >&2
@@ -62,6 +63,9 @@ DEADLINE="${KTEST_DEADLINE:-20}"
 POLL="${KTEST_POLL:-0.1}"
 # After a panic, wait this long for more output before the boot is over.
 SETTLE="${KTEST_SETTLE:-1}"
+# A live lock holder whose heartbeat is this many seconds old is not a suite
+# run. The holder refreshes the heartbeat every five seconds.
+LOCK_STALE_AFTER="${KTEST_LOCK_STALE_AFTER:-120}"
 
 # now_s prints the current time in seconds, with a fraction when the host date
 # supports it. The deadline and the settle window compare these values in awk.
@@ -122,8 +126,12 @@ cleanup() {
     qemu_pids=""
     rm -rf "$tmp"
     rm -rf "$sock_dir"
-    if [ -n "$lock" ]; then
-        rm -f "$lock/pid"
+    if [ -n "$heartbeat_pid" ]; then
+        kill "$heartbeat_pid" 2>/dev/null || true
+        wait "$heartbeat_pid" 2>/dev/null || true
+    fi
+    if [ -n "$lock" ] && [ "$(cat "$lock/pid" 2>/dev/null)" = "$$" ]; then
+        rm -f "$lock/pid" "$lock/beat"
         rmdir "$lock" 2>/dev/null || true
     fi
     exit "$status"
@@ -385,40 +393,78 @@ fi
 
 # The runs share build outputs, so two at once can break each other's build.
 # A directory lock works on Linux, macOS, and Windows. The holder writes its
-# PID inside, so a waiter can tell a live run from a dead one. Cleanup removes
-# only this run's lock.
+# PID and a heartbeat inside. A waiter reclaims a dead holder, and it also
+# reclaims a live PID whose heartbeat is older than LOCK_STALE_AFTER, since a
+# reused PID or a foreign process is not a suite run. The reclaim renames the
+# lock to a name unique to this waiter, so only one waiter can win it.
 lock_path="$build/.suite-lock"
 lock_grace=0
 lock_said=0
 while [ -z "$lock" ]; do
     if mkdir "$lock_path" 2>/dev/null; then
         printf '%s\n' "$$" > "$lock_path/pid"
+        date +%s > "$lock_path/beat"
+        (
+            n=0
+            while [ "$n" -lt 720 ]; do
+                [ "$(cat "$lock_path/pid" 2>/dev/null)" = "$$" ] || break
+                date +%s > "$lock_path/beat" 2>/dev/null || break
+                sleep 5
+                n=$((n + 1))
+            done
+        ) &
+        heartbeat_pid=$!
         lock="$lock_path"
         break
     fi
     holder=""
     if [ -f "$lock_path/pid" ]; then
         holder="$(cat "$lock_path/pid" 2>/dev/null)"
-        lock_grace=0
-    else
-        lock_grace=$((lock_grace + 1))
     fi
+    beat=""
+    if [ -f "$lock_path/beat" ]; then
+        beat="$(cat "$lock_path/beat" 2>/dev/null)"
+    fi
+    case "$beat" in
+        ''|*[!0-9]*) beat=0 ;;
+    esac
+    now="$(date +%s)"
     if [ -n "$holder" ] && kill -0 "$holder" 2>/dev/null; then
-        if [ "$lock_said" -eq 0 ]; then
-            printf 'run-tests.sh: waiting for %s, held by PID %s\n' "$lock_path" "$holder" >&2
-            lock_said=1
+        if [ "$beat" -gt 0 ] && [ $((now - beat)) -le "$LOCK_STALE_AFTER" ]; then
+            if [ "$lock_said" -eq 0 ]; then
+                printf 'run-tests.sh: waiting for %s, held by PID %s\n' "$lock_path" "$holder" >&2
+                lock_said=1
+            fi
+            lock_grace=0
+            sleep 0.1
+            continue
         fi
-        sleep 0.1
-    elif [ -z "$holder" ] && [ "$lock_grace" -lt 10 ]; then
-        # The holder may not have written its PID yet.
-        sleep 0.1
-    else
-        # The holder is gone, or the PID file never appeared. Remove the
-        # stale lock and try again.
-        rm -f "$lock_path/pid"
-        rmdir "$lock_path" 2>/dev/null || true
-        lock_grace=0
     fi
+    if [ -z "$holder" ] || [ "$beat" -eq 0 ]; then
+        # The holder may not have written its PID or heartbeat yet.
+        if [ "$lock_grace" -lt 10 ]; then
+            lock_grace=$((lock_grace + 1))
+            sleep 0.1
+            continue
+        fi
+    fi
+    # The holder is dead, or its heartbeat is stale. Rename the lock to this
+    # waiter's unique name, so only one waiter can reclaim it.
+    now_holder="$(cat "$lock_path/pid" 2>/dev/null)"
+    if [ "$now_holder" = "$holder" ]; then
+        stale="$lock_path.stale.$$"
+        if mv "$lock_path" "$stale" 2>/dev/null; then
+            owner="$(cat "$stale/pid" 2>/dev/null)"
+            if [ "$owner" = "$holder" ] || [ -z "$owner" ]; then
+                rm -f "$stale/pid" "$stale/beat"
+                rmdir "$stale" 2>/dev/null || true
+            else
+                # The lock changed hands before the rename. Put it back.
+                mv "$stale" "$lock_path" 2>/dev/null || true
+            fi
+        fi
+    fi
+    lock_grace=0
 done
 
 # has_disk_sources is true when disk/ holds at least one .txt file.
