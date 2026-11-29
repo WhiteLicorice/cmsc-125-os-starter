@@ -601,7 +601,7 @@ if [ -f "$root/shell.c" ]; then
     # the Lab 3 state. It carries no file to persist, so the checks are skipped
     # there. Skipping beats running them and failing. A tree with another
     # disk/*.txt has a disk but not this seed, so the persistence checks skip
-    # and the Lab 3 disk checks stay off.
+    # and the disk-rule checks stay off.
     if has_persistence_seed; then
         check good_persistence "pass reason=ok" \
             --case good_persistence --source tests/selftest/good_persistence.c \

@@ -38,7 +38,7 @@ The gate runs on Ubuntu 24.04. On Windows, install WSL2 with Ubuntu 24.04 and
 run every command in WSL.
 
     sudo apt update
-    sudo apt install -y clang llvm lld qemu-system-misc python3
+    sudo apt install -y clang llvm lld qemu-system-misc python3 make
 
 On macOS, install Homebrew and the LLVM and QEMU formulae.
 
