@@ -123,6 +123,7 @@ cleanup() {
     rm -rf "$tmp"
     rm -rf "$sock_dir"
     if [ -n "$lock" ]; then
+        rm -f "$lock/pid"
         rmdir "$lock" 2>/dev/null || true
     fi
     exit "$status"
@@ -383,13 +384,40 @@ if ! valid_boots "$case_boots"; then
 fi
 
 # The runs share build outputs, so two at once can break each other's build.
-# A directory lock works on Linux, macOS, and Windows. Cleanup removes only
-# this run's lock, so a stopped run never releases another run's.
+# A directory lock works on Linux, macOS, and Windows. The holder writes its
+# PID inside, so a waiter can tell a live run from a dead one. Cleanup removes
+# only this run's lock.
+lock_path="$build/.suite-lock"
+lock_grace=0
+lock_said=0
 while [ -z "$lock" ]; do
-    if mkdir "$build/.suite-lock" 2>/dev/null; then
-        lock="$build/.suite-lock"
+    if mkdir "$lock_path" 2>/dev/null; then
+        printf '%s\n' "$$" > "$lock_path/pid"
+        lock="$lock_path"
+        break
+    fi
+    holder=""
+    if [ -f "$lock_path/pid" ]; then
+        holder="$(cat "$lock_path/pid" 2>/dev/null)"
+        lock_grace=0
     else
+        lock_grace=$((lock_grace + 1))
+    fi
+    if [ -n "$holder" ] && kill -0 "$holder" 2>/dev/null; then
+        if [ "$lock_said" -eq 0 ]; then
+            printf 'run-tests.sh: waiting for %s, held by PID %s\n' "$lock_path" "$holder" >&2
+            lock_said=1
+        fi
         sleep 0.1
+    elif [ -z "$holder" ] && [ "$lock_grace" -lt 10 ]; then
+        # The holder may not have written its PID yet.
+        sleep 0.1
+    else
+        # The holder is gone, or the PID file never appeared. Remove the
+        # stale lock and try again.
+        rm -f "$lock_path/pid"
+        rmdir "$lock_path" 2>/dev/null || true
+        lock_grace=0
     fi
 done
 
