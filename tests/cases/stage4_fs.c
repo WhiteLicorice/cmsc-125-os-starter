@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: MIT
  *
- * Stage 4 seed case: disk and files.
+ * Stage 4 first case: disk and files.
  *
- * This seed checks the file table that fs_init loads from disk, then flushes
+ * This case checks the file table that fs_init loads from disk, then flushes
  * the table and calls fs_lookup again. The controller gives the case a fresh
  * copy of the pristine image. All four stages' cases ship in the fork.
  */

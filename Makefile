@@ -136,12 +136,12 @@ $(BUILD)/ktest/$(CASE).boot$(BOOT).elf: $(SHELL_OBJ) FORCE
 # controller requires disk/*.txt at stage 4, and it reports the missing files
 # there. This recipe therefore never treats an empty disk/ as an error.
 #
-# The blocking factor of 20 records makes the image 10,240 bytes on every host.
-# GNU tar, which Linux provides, uses that factor by default. BSD tar, which
-# macOS provides as /usr/bin/tar, writes only the records the files need. A
-# one-file image is then 2,048 bytes. The kernel sees four 512-byte sectors and
-# refuses every write past sector 3. A second file's data never reaches the
-# disk, so stage 4 fails on macOS alone.
+# A blocking factor of 20 makes each record 10,240 bytes, so the image is 10,240
+# bytes on every host. GNU tar, which Linux provides, uses that factor by
+# default. BSD tar, which macOS provides as /usr/bin/tar, writes only the blocks
+# the files need. A one-file image is then 2,048 bytes. The kernel sees four
+# 512-byte sectors and refuses every write past sector 3. A second file's data
+# never reaches the disk, so stage 4 fails on macOS alone.
 TAR_BLOCKING := -b 20
 
 # The disk-sources stamp records the names in DISK_SRCS. A deleted file leaves
