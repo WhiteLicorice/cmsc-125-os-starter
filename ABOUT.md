@@ -219,10 +219,10 @@ The test kernel stops in a documented idle loop. The starter has no process, so
 process exits, `yield` returns to the idle process, and `kernel_main` panics with
 `switched to idle process`.
 
-A valid completion record before the 20-second deadline separates the
-documented end state from a hang. The controller stops QEMU when it reads the
-completion record and the end state. A record without that end state is an
-incomplete case.
+A positive case must print its completion record and reach that end state
+within the 20-second deadline. The controller stops QEMU when it reads the idle
+record, or when the output settles after a panic. A completion record without
+the end state fails with `reason=no-idle`.
 
 ## Stage Map
 

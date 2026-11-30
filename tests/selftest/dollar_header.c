@@ -3,11 +3,10 @@
  * Self-test fixture: a case with a case-local header whose name holds a dollar.
  *
  * The compiler escapes the dollar as "$$" in its dependency list. A second
- * readable file named "dollar$$name.h" sits beside the real header. The
- * self-test changes only the real header and runs the old image with
- * --no-build. The identity must use the dependency path the compiler reports.
- * This check changes the real header and expects "stale-build". It leaves the
- * doubled-dollar decoy unchanged.
+ * readable file named "dollar$$name.h" sits beside the real header as a
+ * decoy. The self-test changes only the real header, runs the old image with
+ * --no-build, and expects "stale-build". The identity must use the dependency
+ * path the compiler reports.
  */
 #include "assert.h"
 #include "dollar$name.h"

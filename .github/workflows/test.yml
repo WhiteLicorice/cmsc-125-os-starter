@@ -6,7 +6,7 @@
 # laboratory raises STAGE by one. After the first clone, no merge changes your
 # fork. The stage you set is the only thing that decides which cases run. Set
 # STAGE to the highest stage that your kernel implements. The workflow runs the
-# same command as the local gate. Each job is red until that stage passes,
+# same command that you run locally. Each job is red until that stage passes,
 # which is the correct starting state. A lab at stage N never fails on a case
 # from a stage above N.
 #

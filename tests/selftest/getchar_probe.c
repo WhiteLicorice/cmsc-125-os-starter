@@ -4,8 +4,8 @@
  *
  * The controller sends the fixture tests/selftest/getchar_probe.input. The
  * case reads one byte through SYS_GETCHAR and checks it. It builds once the
- * kernel has the stage 3 system-call mechanism, `handle_syscall`, so the gate
- * runs it only in a tree with shell.c.
+ * kernel has the stage 3 system-call mechanism, `handle_syscall`, so
+ * `make test-harness` runs it only in a tree with shell.c.
  */
 #include "assert.h"
 #include "kernel.h"
