@@ -25,8 +25,8 @@ paddr_t alloc_pages(uint32_t n);
 void map_page(uint32_t *table1, uint32_t vaddr, paddr_t paddr, uint32_t flags);
 
 /* The ten low bits of an entry. They hold V, R, W, X, and U, and also the
- * G, A, D, and RSW bits. This lab's encoding leaves the last four clear, so
- * the case compares all ten. */
+ * G, A, D, and RSW bits. This lab's encoding leaves G, A, D, and RSW clear,
+ * so the case compares all ten. */
 #define LOW_BITS_MASK 0x3ffu
 #define PTE_PPN(pte) ((pte) >> 10)
 
