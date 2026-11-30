@@ -40,10 +40,10 @@ SECTIONS {
     __free_ram_end = .;
 }
 
-/* Boot allocations and the stage 1 zeroing case share this region. The case
- * writes four pages past the first page it reads, so the four stage suites
- * need 64 KiB. Booting the shell needs more. The smallest measured region that
- * passes every stage and reaches the shell prompt is 108 KiB. The floor is
- * 112 KiB, the next multiple of 16 KiB. */
+/* Boot allocations and the test cases share this region. The four stage suites
+ * need 64 KiB. At 60 KiB, stage3_semaphore runs out of memory. Booting the
+ * shell needs more. The smallest measured region that passes every stage and
+ * reaches the shell prompt is 108 KiB. The floor is 112 KiB, the next multiple
+ * of 16 KiB. */
 ASSERT(__free_ram_end - __free_ram >= 28 * 4096,
        "free region too small: __free_ram_end - __free_ram must be at least 114688 bytes (28 pages). Enlarge the reservation after __free_ram in kernel.ld.")

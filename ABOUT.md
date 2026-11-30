@@ -25,7 +25,7 @@ fails on a requirement of a stage above N.
 | `.github/workflows/test.yml` | The workflow that runs the selected stage on each push |
 | `kernel.c` | The entry point, the SBI call, and the console writer |
 | `kernel.h` | The kernel declarations: the SBI result, the panic macro, and the structures each lab adds |
-| `common.c` | The small libc. The memory and string routines the compiler may call, and `printf` |
+| `common.c` | The small libc, which holds the memory routines, the string routines, and `printf` |
 | `common.h` | The shared types, the shared macros, and the libc declarations |
 | `user.h` | The application declarations: the console calls, the two semaphore calls, and `exit` |
 | `user.c` | The application entry, the system-call stub, and the call wrappers |

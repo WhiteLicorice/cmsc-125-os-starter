@@ -54,9 +54,9 @@ MAC_PATH     = $(MAC_LLVM_BIN):$(BREW_PREFIX)/bin:$(PATH)
 # the firmware, and this line names it.
 BIOS     := firmware/opensbi-riscv32-generic-fw_dynamic.bin
 
-# -ffreestanding drops the hosted assumptions. It does not stop the compiler
-# from emitting a call to memcpy or memset for a loop. common.c provides those
-# routines, so the link needs no hosted library.
+# -ffreestanding stops clang from replacing a loop with a memcpy or memset
+# call. A struct copy or a large initializer can still call them. common.c
+# defines both, so the link needs no hosted library.
 CFLAGS   ?= -std=c11 -O2 -g3 -Wall -Wextra \
             --target=riscv32-unknown-elf -fuse-ld=lld \
             -fno-stack-protector -ffreestanding -nostdlib
