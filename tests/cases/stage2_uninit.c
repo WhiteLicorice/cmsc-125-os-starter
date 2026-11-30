@@ -48,8 +48,8 @@ void ktest_main(void) {
     /* The page that the case dirtied before allocation now reads all zeroes. */
     KTEST_ASSERT(page_is_zero((const uint8_t *) q));
 
-    /* Dirty every page the three-page block will occupy, so a zero fill that
-     * stops after the first page leaves the later pages dirty. */
+    /* Dirty every page the three-page block will occupy. A zero fill that
+     * stops after the first page then leaves the later pages dirty. */
     for (uint32_t i = 0; i < PAGE_SIZE; i++) {
         ((uint8_t *) (p + 2 * PAGE_SIZE))[i] = 0x5A;
         ((uint8_t *) (p + 3 * PAGE_SIZE))[i] = 0x5A;
