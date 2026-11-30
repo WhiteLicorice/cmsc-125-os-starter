@@ -117,8 +117,8 @@ $(BUILD)/shell.bin.o: $(BUILD)/shell.bin
 #
 # FORCE rebuilds the executable on every controller call, so make never reuses
 # a stale object after a case changes. The identity covers the compiler
-# dependency list, the case path, and the flags, so a stale image also fails the
-# identity check.
+# dependency list, kernel.ld, the case path, and the flags, so a stale image also
+# fails the identity check.
 $(BUILD)/ktest/$(CASE).boot$(BOOT).elf: $(SHELL_OBJ) FORCE
 	@mkdir -p $(BUILD)/ktest
 	@id=$$(sh tests/build-id.sh '$(SRC)' '$(CFLAGS) -DKTEST -DKTEST_BOOT=$(BOOT)' '$(CC)') || \
