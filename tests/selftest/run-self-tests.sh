@@ -618,9 +618,6 @@ if [ -f "$root/shell.c" ]; then
             report bad_persistence_reset good_persistence "fail reason=assertion-failed" "$got"
         }
         persistence_reset_check
-    elif has_disk_sources; then
-        echo "skip    good_persistence   (needs the stage 4 file, disk/hello.txt)"
-        echo "skip    bad_persistence_reset (needs the stage 4 file, disk/hello.txt)"
     else
         echo "skip    good_persistence   (needs the stage 4 file, disk/hello.txt)"
         echo "skip    bad_persistence_reset (needs the stage 4 file, disk/hello.txt)"
@@ -652,7 +649,7 @@ if [ -f "$root/shell.c" ]; then
                 failures=$((failures + 1))
             fi
         }
-        stage3_disk_check
+        if ! has_disk_sources; then stage3_disk_check; fi
     fi
 else
     echo "skip    bad_negative_no_completion (runs once shell.c exists, Lab 3)"

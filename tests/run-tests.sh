@@ -204,9 +204,10 @@ run_boot() {
     fi
 
     # Wait for a terminal record, a settled panic, the deadline, or QEMU
-    # stopping by itself. The controller records the last case, because only
-    # QEMU decides it. A launch failure is a QEMU that exits before the guest
-    # runs. A QEMU that the controller stops also writes a termination line.
+    # stopping by itself. The controller records whether QEMU stopped by itself,
+    # because only QEMU decides that. A launch failure is a QEMU that exits
+    # before the guest runs. A QEMU that the controller stops also writes a
+    # termination line.
     start="$(now_s)"
     last_change="$start"
     last_size=-1
