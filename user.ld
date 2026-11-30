@@ -30,7 +30,7 @@ SECTIONS {
          * The RISC-V ABI requires 16-byte alignment for the stack.
          */
         . = ALIGN(16);
-        . += 64 * 1024; /* 64KB stack space */
+        . += 64 * 1024; /* 64 KiB stack space */
         __stack_top = .;
 
        ASSERT(. < 0x1800000, "too large executable");

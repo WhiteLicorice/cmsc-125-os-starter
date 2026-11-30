@@ -17,18 +17,30 @@ fails on a requirement of a stage above N.
 
 | Path | Purpose |
 |:--|:--|
+| `ABOUT.md` | This file. The starter commands and tests |
+| `README.md` | The specification of your operating system. Your group writes it |
+| `LICENSE` | The MIT licence of the operating-system code |
+| `.gitattributes` | The line-ending and language-statistics rules |
+| `.gitignore` | The paths that Git ignores |
+| `.github/workflows/test.yml` | The workflow that runs the selected stage on each push |
 | `kernel.c` | The entry point, the SBI call, and the console writer |
+| `kernel.h` | The kernel declarations: the SBI result, the panic macro, and the structures each lab adds |
 | `common.c` | The small libc. The memory and string routines the compiler may call, and `printf` |
+| `common.h` | The shared types, the shared macros, and the libc declarations |
 | `user.h` | The application declarations: the console calls, the two semaphore calls, and `exit` |
 | `user.c` | The application entry, the system-call stub, and the call wrappers |
 | `assert.h` | The assertion macro and the build identity |
 | `Makefile` | The build, run, and test targets |
 | `kernel.ld` | The kernel memory layout |
+| `user.ld` | The application memory layout |
 | `tests/run-tests.sh` | The QEMU controller. It builds, boots, and judges |
 | `tests/parse-log.awk` | The transcript parser. It decides the verdict |
 | `tests/serial-client.py` | The console client for a case that reads input |
 | `tests/manifest.tsv` | The case list, with the count, boots, fault, and input of each case |
 | `tests/cases/` | The stage test cases |
+| `tests/fixtures/` | The console input of the cases that read it |
+| `tests/ktest.c` | The record writer that each test kernel links |
+| `tests/build-id.sh` | The script that computes the build identity |
 | `tests/selftest/` | The controller self-tests |
 | `firmware/` | The vendored OpenSBI firmware and its licence |
 
@@ -210,7 +222,7 @@ process exits, `yield` returns to the idle process, and `kernel_main` panics wit
 A valid completion record before the twenty-second deadline separates the
 documented end state from a hang. The controller stops QEMU when it reads the
 completion record and the end state. A record without that end state is an
-incomplete case, not a pass.
+incomplete case.
 
 ## Stage Map
 

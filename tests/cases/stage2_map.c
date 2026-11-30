@@ -29,7 +29,7 @@ paddr_t alloc_pages(uint32_t n);
 void map_page(uint32_t *table1, uint32_t vaddr, paddr_t paddr, uint32_t flags);
 
 /* Read the two Sv32 levels and return the physical page the leaf entry
- * encodes. This decodes the PPN from the table; it skips the page offset and
+ * encodes. This decodes the PPN from the table. It skips the page offset and
  * the permission checks a real walk applies. An absent level-1 entry, a root
  * entry that is not a pointer, or an absent leaf means the address does not
  * translate. */

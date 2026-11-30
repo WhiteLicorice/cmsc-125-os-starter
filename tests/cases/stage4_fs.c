@@ -4,7 +4,7 @@
  *
  * This seed checks the file table that fs_init loads from the disk image, and
  * one round trip through the block device. The controller gives the case a
- * fresh copy of the pristine image; all four stages' cases ship in the fork.
+ * fresh copy of the pristine image. All four stages' cases ship in the fork.
  */
 #include "assert.h"
 #include "kernel.h"

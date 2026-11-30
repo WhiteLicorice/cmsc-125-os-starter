@@ -44,8 +44,8 @@ static void illegal_runner(void) {
 }
 
 /* Run a kernel function as a process entry point. create_process builds the
- * switch frame with the user entry point as the return address. Replace that
- * address, so the process runs kernel code on its own kernel stack. */
+ * switch frame with a kernel function's address as the return address. Replace
+ * that address, so the process runs entry on its own kernel stack. */
 static void start_kernel_process(void (*entry)(void)) {
     struct process *proc = create_process(NULL, 0);
     ((uint32_t *) proc->sp)[0] = (uint32_t) entry;
