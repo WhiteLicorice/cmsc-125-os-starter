@@ -15,8 +15,8 @@ int syscall(int sysno, int arg0, int arg1, int arg2) {
     register int a2 __asm__("a2") = arg2;
     register int a3 __asm__("a3") = sysno;
 
-    /* a0 is a read-write operand. It holds the argument before the call and the
-     * result after it. */
+    /* a0 is a read-write operand. It holds the first argument before the call
+     * and the result after it. */
     __asm__ __volatile__("ecall"
                          : "+r"(a0)
                          : "r"(a1), "r"(a2), "r"(a3)

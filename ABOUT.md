@@ -209,7 +209,8 @@ reason.
 Some cases read console input. Select a fixture in the manifest or pass
 `--input PATH` on the controller command line. The controller opens a socket
 console and sends the fixture bytes after the begin record. A missing or empty
-fixture sends nothing, so the case meets the deadline.
+fixture sends nothing, so a case that reads input waits until the deadline and
+fails.
 
 ## End State
 
@@ -218,7 +219,7 @@ The test kernel stops in a documented idle loop. The starter has no process, so
 process exits, `yield` returns to the idle process, and `kernel_main` panics with
 `switched to idle process`.
 
-A valid completion record before the twenty-second deadline separates the
+A valid completion record before the 20-second deadline separates the
 documented end state from a hang. The controller stops QEMU when it reads the
 completion record and the end state. A record without that end state is an
 incomplete case.

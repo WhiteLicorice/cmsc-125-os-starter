@@ -2,7 +2,7 @@
  *
  * Self-test fixture: persistence across two boots.
  *
- * The self-test boots one modified image copy twice. The controller gives each
+ * The self-test boots one image copy twice. The controller gives each
  * boot an explicit index. The first boot checks the pristine content, changes
  * hello.txt, and writes it back. The second boot only checks the saved change,
  * so the fixture cannot pass by repeating the first boot. Both boots print two

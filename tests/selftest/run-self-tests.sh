@@ -3,10 +3,10 @@
 #
 # The controller self-tests.
 #
-# Each self-test feeds the controller a deliberately bad case and checks the
-# verdict. The syscall, allocator, and idle checks run only when the tree holds
-# shell.c. The two persistence checks also need a stage 4 file, disk/hello.txt,
-# so a tree with shell.c and no disk files skips them too.
+# Each self-test gives the controller an input with a known result and checks
+# that result. The syscall, allocator, and idle checks run only when the tree
+# holds shell.c. The two persistence checks also need a stage 4 file,
+# disk/hello.txt, so a tree with shell.c and no disk files skips them too.
 #
 # Run with: make test-harness
 
@@ -23,7 +23,7 @@ base_cc="${CC:-clang}"
 # The fixture compilers delegate their real compile to this compiler.
 export KTEST_BASE_CC="$base_cc"
 
-# Match the controller's own twenty-second deadline. A shorter bound reports a
+# Match the controller's own 20-second deadline. A shorter bound reports a
 # healthy guest as a hang when QEMU starts slowly, and the product would accept
 # that boot. A real hang still stops at this bound with the same verdict.
 export KTEST_DEADLINE="${KTEST_DEADLINE:-20}"

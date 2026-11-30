@@ -495,9 +495,9 @@ runs_stage4() {
     return 1
 }
 
-# A kernel that carries shell.c reads the block device at boot. The controller
-# must attach the drive and build the pristine test image before the first boot.
-# A tree without shell.c has no file system, so the controller builds no image.
+# A tree with shell.c boots QEMU with a drive attached. The controller builds
+# the pristine test image before the first boot, so the drive has a file behind
+# it. For a tree without shell.c, the controller builds no image.
 #
 # The disk files are a stage 4 requirement and no earlier stage needs them.
 # Below stage 4 an absent disk/*.txt packs an empty image, so the drive still

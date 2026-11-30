@@ -6,7 +6,7 @@
 # The controller starts QEMU with a socket chardev in server mode. This client
 # connects and copies every byte the guest writes to the serial log. It sends
 # the input fixture once the guest prints the case begin record. A missing or
-# empty fixture sends nothing, so the case meets the deadline.
+# empty fixture sends nothing, so a case that reads input fails at the deadline.
 #
 # Usage: tests/serial-client.py --socket PATH --log PATH [--input PATH]
 

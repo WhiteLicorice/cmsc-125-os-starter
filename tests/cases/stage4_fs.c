@@ -2,9 +2,9 @@
  *
  * Stage 4 seed case: disk and files.
  *
- * This seed checks the file table that fs_init loads from the disk image, and
- * one round trip through the block device. The controller gives the case a
- * fresh copy of the pristine image. All four stages' cases ship in the fork.
+ * This seed checks the file table that fs_init loads from disk, then flushes
+ * the table and calls fs_lookup again. The controller gives the case a fresh
+ * copy of the pristine image. All four stages' cases ship in the fork.
  */
 #include "assert.h"
 #include "kernel.h"

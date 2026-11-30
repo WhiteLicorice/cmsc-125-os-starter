@@ -130,8 +130,8 @@ $(BUILD)/ktest/$(CASE).boot$(BOOT).elf: $(SHELL_OBJ) FORCE
 # The disk image. make run rebuilds it when a source file is newer.
 #
 # The disk files are a stage 4 requirement. An empty disk/ still packs a valid
-# empty archive: the tar end-of-archive block. A kernel that carries shell.c
-# reads the block device at boot, so it must find a drive. Without this rule a
+# empty archive: the tar end-of-archive block. A tree with shell.c boots QEMU
+# with a drive attached, so the drive needs an image file. Without this rule a
 # Lab 3 tree, which has shell.c and no disk files yet, could not boot. The
 # controller requires disk/*.txt at stage 4, and it reports the missing files
 # there. This recipe therefore never treats an empty disk/ as an error.
