@@ -4,17 +4,17 @@
 # The QEMU test controller.
 #
 # It builds one test kernel per boot, boots it under QEMU, reads the
-# machine-readable records from the serial log, and prints a verdict. The
-# record grammar, the idle contract, and the diagnostic locations are
-# documented in ABOUT.md.
+# machine-readable records from the serial log, and prints a verdict. ABOUT.md
+# documents the record grammar, the idle contract, and the diagnostic
+# locations.
 #
 # Usage:
 #   tests/run-tests.sh --stage N [--no-build]
 #   tests/run-tests.sh --case NAME --source PATH --assertions M
 #                      [--boots B] [--fault PATTERN] [--input PATH] [--no-build]
 #
-# The controller builds first, every time, unless --no-build is given. The
-# self-test that detects a stale image uses --no-build.
+# The controller builds first, every time, unless the caller passes --no-build.
+# The self-test that detects a stale image uses --no-build.
 #
 # The verdict comes from tests/parse-log.awk, which reads the structure of the
 # whole transcript. The controller only decides when to stop QEMU.
@@ -47,7 +47,7 @@ for arg in "$@"; do
 done
 
 # Each invocation gets its own image directory, so one run cannot delete
-# another run's case image. The directory goes on this run's exit.
+# another run's case image. The run removes that directory when it exits.
 mkdir -p "$build"
 tmp="$(mktemp -d "$build/tmp.XXXXXX")"
 # The Unix socket limit is 108 bytes, so the console socket uses a short path
@@ -55,13 +55,13 @@ tmp="$(mktemp -d "$build/tmp.XXXXXX")"
 sock_dir="$(mktemp -d "${TMPDIR:-/tmp}/ktest.XXXXXX")"
 
 QEMU="${QEMU:-qemu-system-riscv32}"
-# Ubuntu 24.04's QEMU ships no riscv32 OpenSBI image, so the firmware is
-# vendored and named explicitly.
+# Ubuntu 24.04's QEMU ships no riscv32 OpenSBI image. The repository carries
+# the firmware, and this line names it.
 BIOS="$root/firmware/opensbi-riscv32-generic-fw_dynamic.bin"
 # The public deadline is twenty seconds of elapsed time.
 DEADLINE="${KTEST_DEADLINE:-20}"
 POLL="${KTEST_POLL:-0.1}"
-# After a panic, wait this long for more output before the boot is over.
+# After a panic, wait this long for more output before the boot ends.
 SETTLE="${KTEST_SETTLE:-1}"
 # A live lock holder whose heartbeat is this many seconds old is not a suite
 # run. The holder refreshes the heartbeat every five seconds.
@@ -106,8 +106,8 @@ total=0
 failed=0
 qemu_pids=""
 client_pids=""
-# Set by run_boot for the boot just finished: whether QEMU stopped on its own,
-# and the status it exited with.
+# run_boot sets these for the boot it just finished: whether QEMU stopped on its
+# own, and its exit status.
 boot_self_exited=0
 boot_status=0
 
@@ -198,15 +198,15 @@ run_boot() {
             *) ipath="$root/$input" ;;
         esac
         python3 "$here/serial-client.py" --socket "$sock" --log "$slog" \
-            --input "$ipath" --marker "KTEST BEGIN" >/dev/null 2>&1 &
+            --input "$ipath" >/dev/null 2>&1 &
         client=$!
         client_pids="$client_pids $client"
     fi
 
     # Wait for a terminal record, a settled panic, the deadline, or QEMU
-    # stopping by itself. The last case is recorded, because only QEMU decides
-    # it: a launch failure is QEMU leaving before the guest runs, and a QEMU
-    # that the controller stops also writes a termination line.
+    # stopping by itself. The controller records the last case, because only
+    # QEMU decides it. A launch failure is a QEMU that exits before the guest
+    # runs. A QEMU that the controller stops also writes a termination line.
     start="$(now_s)"
     last_change="$start"
     last_size=-1
@@ -223,7 +223,7 @@ run_boot() {
         if [ "$size" != "$last_size" ]; then last_size="$size"; last_change="$t_now"; fi
         # A panic prefix, the same rule as tests/parse-log.awk: "PANIC: " then
         # a file field then ":<digits>: ". This only detects presence, so .*
-        # stands in for the file field, which may hold a colon.
+        # matches the file field, which may hold a colon.
         if grep -qE 'PANIC: .*:[0-9]+: ' "$slog" 2>/dev/null; then
             if elapsed "$t_now" "$last_change" "$SETTLE"; then break; fi
         fi
@@ -310,10 +310,10 @@ run_case() {
 
         run_boot "$name" "$b" "$image" "$input"
         r="$(classify "$logs/$name.boot$b.serial.log" "$name" "$want" "$fault" "$want_id")"
-        # A launch failure is a QEMU that left on its own, with a nonzero
+        # A launch failure is a QEMU that exited on its own, with a nonzero
         # status, before the guest wrote a byte. The text on standard error
-        # never decides: a QEMU the controller stops writes a termination line
-        # there too, and a QEMU that warns and then runs writes one as well.
+        # never decides. A QEMU that the controller stops writes a termination
+        # line there too. So does a QEMU that warns and then runs.
         if [ "$r" != "ok" ] && [ "$boot_self_exited" -eq 1 ] &&
             [ "$boot_status" -ne 0 ] &&
             [ ! -s "$logs/$name.boot$b.serial.log" ]; then
@@ -393,10 +393,10 @@ fi
 
 # The runs share build outputs, so two at once can break each other's build.
 # A directory lock works on Linux, macOS, and Windows. The holder writes its
-# PID and a heartbeat inside. A waiter reclaims a dead holder, and it also
-# reclaims a live PID whose heartbeat is older than LOCK_STALE_AFTER, since a
-# reused PID or a foreign process is not a suite run. The reclaim renames the
-# lock to a name unique to this waiter, so only one waiter can win it.
+# PID and a heartbeat inside. A waiter reclaims the lock of a dead holder, or
+# of a live PID whose heartbeat is older than LOCK_STALE_AFTER. A reused PID
+# or a foreign process is not a suite run. The reclaim renames the lock to a
+# name unique to this waiter, so only one waiter can win it.
 lock_path="$build/.suite-lock"
 lock_grace=0
 lock_said=0
@@ -459,7 +459,7 @@ while [ -z "$lock" ]; do
                 rm -f "$stale/pid" "$stale/beat"
                 rmdir "$stale" 2>/dev/null || true
             else
-                # The lock changed hands before the rename. Put it back.
+                # The lock got a new owner before the rename. Restore it.
                 mv "$stale" "$lock_path" 2>/dev/null || true
             fi
         fi
@@ -478,8 +478,8 @@ has_disk_sources() {
 
 # runs_stage4 is true when this command executes at least one stage 4 case.
 # That is the selected stage 4, or a single case whose manifest row says stage
-# 4. The rule reads the same manifest the case list comes from, so the two
-# paths agree and no stage 4 case ever runs without its disk files.
+# 4. The rule reads the same manifest that gives the case list. The two paths
+# agree, so no stage 4 case ever runs without its disk files.
 runs_stage4() {
     local name st
     if [ "${stage:-}" = "4" ]; then return 0; fi
@@ -495,9 +495,9 @@ runs_stage4() {
     return 1
 }
 
-# A kernel that carries shell.c reads the block device at boot, so the drive
-# must be attached and the pristine test image must exist before the first
-# boot. A tree without shell.c has no file system, and no image is built.
+# A kernel that carries shell.c reads the block device at boot. The controller
+# must attach the drive and build the pristine test image before the first boot.
+# A tree without shell.c has no file system, so the controller builds no image.
 #
 # The disk files are a stage 4 requirement and no earlier stage needs them.
 # Below stage 4 an absent disk/*.txt packs an empty image, so the drive still

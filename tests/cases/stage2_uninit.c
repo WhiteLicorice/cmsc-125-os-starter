@@ -35,7 +35,7 @@ void ktest_main(void) {
     /* The fresh page reads as zero. */
     KTEST_ASSERT(page_is_zero((const uint8_t *) p));
 
-    /* Dirty the next page before the allocator reaches it, then ask for it.
+    /* Dirty the next page before the allocator reaches it, then request it.
      * The allocator advances one page at a time, so the next request returns
      * exactly this page. */
     uint8_t *dirty = (uint8_t *) (p + PAGE_SIZE);
@@ -45,7 +45,7 @@ void ktest_main(void) {
     paddr_t q = alloc_pages(1);
     KTEST_ASSERT(q == p + PAGE_SIZE);
 
-    /* The page it dirtied before allocation comes back with every byte zero. */
+    /* The page that the case dirtied before allocation now reads all zeroes. */
     KTEST_ASSERT(page_is_zero((const uint8_t *) q));
 
     /* Dirty every page the three-page block will occupy, so a zero fill that

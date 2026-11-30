@@ -3,9 +3,9 @@
  * This Stage 2 case checks where map_page places three mappings and the PPN
  * each one decodes to.
  *
- * The case builds one level-1 table, maps three virtual addresses to three
- * physical pages, and decodes the PPN from this lab's two-level table: from the
- * level-1 entry to the level-0 table, then to the leaf entry. Two addresses
+ * The case builds one level-1 table and maps three virtual addresses to three
+ * physical pages. It decodes each PPN from this lab's two-level table. The walk
+ * goes from the level-1 entry to the level-0 table, then to the leaf entry. Two addresses
  * share a level-1 entry. The third uses a different level-1 entry. A map_page
  * that installs the wrong physical page, the wrong leaf index, or the wrong
  * level fails here. The decoder follows the level-1 entry as a pointer. The
@@ -40,8 +40,8 @@ static paddr_t sv32_translate(uint32_t *table1, uint32_t vaddr) {
         return (paddr_t) -1;
 
     /* The case requires a level-1 pointer, so it rejects any R, W, or X bit
-     * here. W with R clear is a reserved encoding and any other entry with R
-     * or X set is a level-1 leaf, so a 4 KiB mapping placed at level 1 does
+     * here. W with R clear is a reserved encoding. Any other entry with R or X
+     * set is a level-1 leaf. A 4 KiB mapping placed at level 1 therefore does
      * not translate. */
     if (pte1 & (PAGE_R | PAGE_W | PAGE_X))
         return (paddr_t) -1;
@@ -73,7 +73,7 @@ void ktest_main(void) {
     map_page(table1, va2, pb, PAGE_R | PAGE_W);
     map_page(table1, va3, pc, PAGE_R | PAGE_W);
 
-    /* Each virtual address translates to the physical page it was given. */
+    /* Each virtual address translates to the page that map_page received. */
     KTEST_ASSERT(sv32_translate(table1, va1) == pa);
     KTEST_ASSERT(sv32_translate(table1, va2) == pb);
     KTEST_ASSERT(sv32_translate(table1, va3) == pc);
@@ -92,8 +92,8 @@ void ktest_main(void) {
     KTEST_ASSERT(table1[vpn1_1] == table1[vpn1_2]);
     KTEST_ASSERT(table1[vpn1_1] != table1[vpn1_3]);
 
-    /* A root entry with R set is a level-1 leaf, so the 4 KiB mapping under
-     * it sits at the wrong level and does not translate. */
+    /* A root entry with R set is a level-1 leaf. The 4 KiB mapping under it
+     * then sits at the wrong level and does not translate. */
     uint32_t pte1_3 = table1[vpn1_3];
     table1[vpn1_3] |= PAGE_R;
     KTEST_ASSERT(sv32_translate(table1, va3) == (paddr_t) -1);
@@ -106,7 +106,7 @@ void ktest_main(void) {
     KTEST_ASSERT(vpn0_1 != vpn0_2);
     KTEST_ASSERT((table0[vpn0_1] >> 10) != (table0[vpn0_2] >> 10));
 
-    /* An address that was never mapped does not translate. */
+    /* An address with no mapping does not translate. */
     KTEST_ASSERT(sv32_translate(table1, 0x40000000) == (paddr_t) -1);
 
     ktest_end("stage2_map");

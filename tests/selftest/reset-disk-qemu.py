@@ -26,7 +26,6 @@ def main() -> int:
                     break
     qemu = os.environ.get("KTEST_BASE_QEMU", "qemu-system-riscv32")
     os.execvp(qemu, [qemu] + args)
-    return 0
 
 
 if __name__ == "__main__":

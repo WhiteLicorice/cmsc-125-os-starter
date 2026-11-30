@@ -3,7 +3,7 @@
 
 This repository is the starting point for the CMSC 125 RV32 operating system.
 A laboratory group forks it once, at the start of Lab 1, and keeps that fork
-for the term. Nothing is merged into the fork afterwards. Each laboratory
+for the term. No later merge changes the fork. Each laboratory
 raises `STAGE` by one. The suite for every stage is already present. The
 kernel boots, writes to the serial console, and does nothing else. The stages
 add the processes, the memory allocator, the page tables, the system calls, the
@@ -19,7 +19,7 @@ fails on a requirement of a stage above N.
 |:--|:--|
 | `ABOUT.md` | This file. The starter commands and tests |
 | `README.md` | The specification of your operating system. Your group writes it |
-| `LICENSE` | The MIT licence of the operating-system code |
+| `LICENSE` | The MIT license of the operating-system code |
 | `.gitattributes` | The line-ending and language-statistics rules |
 | `.gitignore` | The paths that Git ignores |
 | `.github/workflows/test.yml` | The workflow that runs the selected stage on each push |
@@ -42,7 +42,7 @@ fails on a requirement of a stage above N.
 | `tests/ktest.c` | The record writer that each test kernel links |
 | `tests/build-id.sh` | The script that computes the build identity |
 | `tests/selftest/` | The controller self-tests |
-| `firmware/` | The vendored OpenSBI firmware and its licence |
+| `firmware/` | The vendored OpenSBI firmware and its license |
 
 ## Requirements
 
@@ -70,7 +70,7 @@ Run a `-mac` target in a fresh shell with no other setup.
 the banner. Stop QEMU with Ctrl-A, then X.
 
 Run the lab commands from your fork. Give the stage as 1 to 4. The stage only
-ever goes up, one laboratory at a time.
+increases, one laboratory at a time.
 
 The controller uses Python 3 in two places: `tests/serial-client.py`, which
 feeds a case that reads console input, and the persistence-reset self-test in
@@ -90,9 +90,8 @@ The validated versions are these.
 | qemu-system-riscv32 | 8.2.2 |
 | GNU Make | 4.3 |
 
-The macOS runner reported these versions on the last gate run, 2026-11-28. The
-version each formula resolves to changes as Homebrew ships new bottles, so a
-later run may report a later patch release.
+The macOS route passed with these versions. Homebrew ships new versions of
+each formula, so your versions can be later.
 
 | Tool | Version |
 |:--|:--|
@@ -105,11 +104,11 @@ later run may report a later patch release.
 | bash | 3.2.57 |
 | Python | 3.15.2 |
 
-Ubuntu 24.04 ships no 32-bit RISC-V OpenSBI image, so the firmware is
-vendored. `firmware/opensbi-riscv32-generic-fw_dynamic.bin` is 123072 bytes.
+Ubuntu 24.04 ships no 32-bit RISC-V OpenSBI image, so this repository
+carries the firmware. `firmware/opensbi-riscv32-generic-fw_dynamic.bin` is 123072 bytes.
 Its SHA-256 is
 `3de92c4ac5acb09a4e8678ce730491d9ff017c17669c67f4a9188f480c6fad42`.
-`firmware/opensbi-LICENSE` holds the OpenSBI licence. The Makefile passes the
+`firmware/opensbi-LICENSE` holds the OpenSBI license. The Makefile passes the
 firmware to QEMU with `-bios`.
 
 ## Build and Run
@@ -134,9 +133,9 @@ controller self-tests.
 copies that file, so a case never writes the interactive image that `make run`
 uses. The disk files are a stage 4 requirement. At `STAGE=4` the command needs
 at least one `disk/*.txt` file. A tree with none stops with `error: cannot
-build the test disk image` before any case runs. Below stage 4 the command
-packs an empty image, so a Lab 3 tree, which has `shell.c` and no disk files
-yet, runs its stages 1 to 3 cases and passes them. A tree with no `shell.c`
+build the test disk image` before any case runs. Below stage 4, the command
+packs an empty image. A Lab 3 tree has `shell.c` and no disk files yet, so it
+runs and passes its stage 1 to 3 cases. A tree with no `shell.c`
 skips the image. The test target still runs the controller. Every case on a
 fresh starter reports `reason=build-failed`, since the kernel lacks the
 mechanism the case calls.
@@ -189,8 +188,8 @@ never passes. The controller rebuilds the test kernel for every boot. A
 failed dependency scan stops the case with `fail reason=build-identity`. The
 controller never compares an empty or partial identity.
 
-The controller checks the transcript format. Source review is needed to prove
-what the kernel computed. A kernel can print a fabricated transcript.
+The controller checks the transcript format. Your instructor reads the source
+to prove what the kernel computed. A kernel can print a fabricated transcript.
 
 A negative case declares an expected fault in the manifest as a panic pattern.
 The case must print a valid completion record before that fault. The case
@@ -252,8 +251,8 @@ not empty.
 
 Before every run, the controller builds the kernel. It measures the deadline
 with a fractional clock when the host `date` gives fractional seconds, and
-falls back to whole seconds on another host. Log scanning and process
-scheduling add time. This deadline allows for that work.
+uses whole seconds on another host. Log scanning and process scheduling add
+time. The deadline covers that work.
 The controller stops every QEMU process it starts. It removes temporary files
 on every exit path, including Ctrl-C.
 
@@ -271,9 +270,9 @@ The workflow sets `STAGE: 1`, the Lab 1 stage. Raise it to 2, 3, and 4 as each
 laboratory begins. The selected stage decides which cases run, so a job at
 stage N never fails on a case from a stage above N.
 
-## Licence
+## License
 
 The operating-system code derives from "Operating System in 1,000 Lines" by
-Seiya Nuta, at commit `012efb92b40be6a8a37ae3e1c2a0a15234315bfe`. The licence
+Seiya Nuta, at commit `012efb92b40be6a8a37ae3e1c2a0a15234315bfe`. The license
 is MIT. See `LICENSE`. The vendored OpenSBI firmware keeps its own BSD-2-Clause
-licence in `firmware/opensbi-LICENSE`.
+license in `firmware/opensbi-LICENSE`.

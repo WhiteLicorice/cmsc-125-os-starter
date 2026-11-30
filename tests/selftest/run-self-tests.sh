@@ -110,7 +110,7 @@ has_disk_sources() {
 
 # has_persistence_seed is true when disk/hello.txt exists. The stage 4
 # persistence checks read that file and its fixed contents, so another .txt
-# file is not a seed. Without it the checks are skipped, and the skip line
+# file is not a seed. Without it the script skips the checks, and the skip line
 # names the file.
 has_persistence_seed() {
     [ -f "$root/disk/hello.txt" ]
@@ -598,8 +598,8 @@ if [ -f "$root/shell.c" ]; then
 
     # The two persistence checks read disk/hello.txt from the image. They are
     # a stage 4 requirement. A tree that has shell.c and no disk/hello.txt is
-    # the Lab 3 state. It carries no file to persist, so the checks are skipped
-    # there. Skipping beats running them and failing. A tree with another
+    # the Lab 3 state. It carries no file to persist, so the script skips the
+    # checks there. Skipping beats running them and failing. A tree with another
     # disk/*.txt has a disk but not this seed, so the persistence checks skip
     # and the disk-rule checks stay off.
     if has_persistence_seed; then

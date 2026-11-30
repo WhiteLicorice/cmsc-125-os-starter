@@ -9,8 +9,8 @@
  *
  * The case then maps one page again with reduced permissions and a new frame.
  * A kernel that ORs the new entry into the old one keeps the old write bit,
- * and the PPN it writes combines both PPN fields. The page the entry then
- * names need not be the one either mapping asked for, so the replacement
+ * and the PPN it writes combines both PPN fields. The entry can then name a
+ * page that neither mapping requested, so the replacement
  * check fails.
  *
  * The case builds once the kernel has `map_page` and the page allocator that
@@ -79,8 +79,8 @@ void ktest_main(void) {
 
     /* Mapping the same page again replaces the old leaf. A kernel that ORs the
      * new entry into the old one keeps the old write bit, and the PPN it writes
-     * combines both PPN fields. The page the entry then names need not be the
-     * one either mapping asked for. */
+     * combines both PPN fields. The entry can then name a page that neither
+     * mapping requested. */
     paddr_t pd = alloc_pages(1);
     uint32_t va4 = 0x80800000;
     map_page(table1, va4, pc, PAGE_R | PAGE_W);

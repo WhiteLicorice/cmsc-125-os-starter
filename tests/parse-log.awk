@@ -4,8 +4,8 @@
 #
 # The controller passes the expected case name, assertion count, build
 # identity, and fault pattern with -v. The program prints one verdict word:
-# "ok", or a failure reason. A record is accepted only at the start of a
-# line. Any malformed, duplicate, or out-of-order record fails the case.
+# "ok", or a failure reason. The program accepts a record only at the start of
+# a line. Any malformed, duplicate, or out-of-order record fails the case.
 #
 # Reasons: hang, stale-build, malformed-record, duplicate-record,
 #          out-of-order-record, wrong-case, wrong-assertion-count,

@@ -50,13 +50,13 @@ BREW_PREFIX  = $(shell brew --prefix 2>/dev/null)
 MAC_LLVM_BIN = $(BREW_PREFIX)/opt/llvm/bin
 MAC_PATH     = $(MAC_LLVM_BIN):$(BREW_PREFIX)/bin:$(PATH)
 
-# Ubuntu 24.04's QEMU ships no riscv32 OpenSBI image, so the firmware is
-# vendored and named explicitly.
+# Ubuntu 24.04's QEMU ships no riscv32 OpenSBI image. The repository carries
+# the firmware, and this line names it.
 BIOS     := firmware/opensbi-riscv32-generic-fw_dynamic.bin
 
 # -ffreestanding drops the hosted assumptions. It does not stop the compiler
-# from emitting a call to memcpy or memset for a loop, so common.c provides
-# those routines and the link needs no hosted library.
+# from emitting a call to memcpy or memset for a loop. common.c provides those
+# routines, so the link needs no hosted library.
 CFLAGS   ?= -std=c11 -O2 -g3 -Wall -Wextra \
             --target=riscv32-unknown-elf -fuse-ld=lld \
             -fno-stack-protector -ffreestanding -nostdlib
@@ -115,8 +115,8 @@ $(BUILD)/shell.bin.o: $(BUILD)/shell.bin
 # The test kernel links the production kernel objects, the record writer, and one
 # test case. The controller sets CASE, SRC, and BOOT.
 #
-# FORCE rebuilds the executable on every controller call, so a case change can
-# never be served from a stale object. The identity covers the compiler
+# FORCE rebuilds the executable on every controller call, so make never reuses
+# a stale object after a case changes. The identity covers the compiler
 # dependency list, the case path, and the flags, so a stale image also fails the
 # identity check.
 $(BUILD)/ktest/$(CASE).boot$(BOOT).elf: $(SHELL_OBJ) FORCE
@@ -138,17 +138,17 @@ $(BUILD)/ktest/$(CASE).boot$(BOOT).elf: $(SHELL_OBJ) FORCE
 #
 # The blocking factor of 20 records makes the image 10,240 bytes on every host.
 # GNU tar, which Linux provides, uses that factor by default. BSD tar, which
-# macOS provides as /usr/bin/tar, writes only the records the files need, so a
-# one-file image comes out at 2,048 bytes. The kernel then sees four 512-byte
-# sectors and refuses every write past sector 3, so a second file's data never
-# reaches the disk and stage 4 fails on macOS alone.
+# macOS provides as /usr/bin/tar, writes only the records the files need. A
+# one-file image is then 2,048 bytes. The kernel sees four 512-byte sectors and
+# refuses every write past sector 3. A second file's data never reaches the
+# disk, so stage 4 fails on macOS alone.
 TAR_BLOCKING := -b 20
 
-# The disk-sources stamp records the names in DISK_SRCS. A deletion leaves no
-# prerequisite behind, so make alone cannot see that a file is gone. The stamp
-# changes when the set of names changes, and the image rebuilds then. An
-# ordinary make run writes the same list and leaves the image and its writes
-# alone.
+# The disk-sources stamp records the names in DISK_SRCS. A deleted file leaves
+# no prerequisite, so make cannot detect the deletion itself. The stamp changes
+# when the set of names changes, and the image rebuilds then. An ordinary
+# make run writes the same list, so make does not rebuild the image, and the
+# image keeps its writes.
 $(DISK_LIST): FORCE | $(BUILD)
 	@printf '%s\n' $(DISK_SRCS) > $@.tmp
 	@cmp -s $@.tmp $@ || mv $@.tmp $@

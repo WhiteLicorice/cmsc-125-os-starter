@@ -29,9 +29,9 @@ extern struct process *idle_proc;
  * implementation has ILEN 32, and this target decodes no instruction longer
  * than 32 bits. A 32-bit word of all ones fills every one of those bits, so the
  * specification makes the word an illegal instruction of 32 bits. The rule
- * turns on instruction length, not on register width, and the hart raises an
- * illegal-instruction exception rather than fetch the word. `ld` is illegal
- * here too, because it is an RV64I load and the target is RV32, but its
+ * depends on instruction length, not on register width. The hart fetches the
+ * word and raises an illegal-instruction exception instead of executing it.
+ * `ld` is illegal here too. It is an RV64I load and the target is RV32. Its
  * encoding is 32 bits, so its length is not the reason. The assembler refuses
  * `ld` under `--target=riscv32`, so the case emits the raw word instead. */
 #define ILLEGAL_WORD ".word 0xffffffff"

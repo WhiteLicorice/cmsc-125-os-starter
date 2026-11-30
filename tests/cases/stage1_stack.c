@@ -5,7 +5,7 @@
  * The case starts two kernel-mode test processes. Each process fills a local
  * array, yields, and checks the array after each yield. The tag comes from
  * the process identity. The check recomputes it. A process that reads another
- * process's stack sees a mismatch straight away.
+ * process's stack sees a mismatch at once.
  *
  * The case first asserts that the two processes hold distinct stacks. A
  * create_process that shares one stack between processes fails that assertion.
@@ -33,7 +33,7 @@ static int stack_bad;
 
 /* The array is volatile, so the compiler keeps it in memory on the process's
  * own stack. The tag comes from the process identity at fill time and again at
- * check time, so a shared stack holds one process's values under another
+ * check time. A shared stack then holds one process's values under another
  * process's expectation. */
 static void stack_worker(void) {
     volatile uint32_t local[STACK_N];

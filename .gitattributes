@@ -1,8 +1,8 @@
 # Every file in this repository is LF on every platform.
 #
 # The monorepo keeps core.autocrlf on. This rule makes a Windows checkout of
-# the starter write LF, so the shell scripts run in WSL and the build identity
-# hash does not depend on the platform.
+# the starter write LF. The shell scripts then run in WSL, and the build
+# identity hash does not depend on the platform.
 * text=auto eol=lf
 
 # The vendored OpenSBI firmware is a binary. Git must not normalize it. It is
@@ -10,8 +10,8 @@
 firmware/*.bin binary
 
 # GitHub reports the repository's language from the byte count of each source
-# language. The test tooling below is not C, so hide it from that count and
-# leave the C kernel, the C cases, and the C self-test fixtures detectable.
+# language. The test tooling below is not C. Hide it from that count. The C
+# kernel, the C cases, and the C self-test fixtures stay detectable.
 #
 # The shell scripts.
 *.sh linguist-detectable=false

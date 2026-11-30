@@ -2,10 +2,10 @@
  *
  * Stage 2 case: the allocator returns page-aligned, non-overlapping blocks.
  *
- * The case asks for single pages and one multi-page block, then checks that
- * every returned address lies on a page boundary and that each block begins at
- * or after the end of the previous one. The case fills the block and takes one
- * more page. A valid result places the successor after all four pages and
+ * The case requests single pages and one multi-page block. It checks that every
+ * returned address lies on a page boundary. It also checks that each block
+ * begins at or after the end of the previous one. The case fills the block and
+ * takes one more page. A valid result places the successor after all four pages and
  * preserves the block's bytes. Misalignment, overlap, or a short reserved
  * extent fails the test.
  *
@@ -20,7 +20,7 @@ paddr_t alloc_pages(uint32_t n);
 
 extern char __free_ram_end[];
 
-/* A per-page, per-byte pattern, so a later write can be told from the fill. */
+/* A per-page, per-byte pattern that the case can tell from a later write. */
 static uint8_t block_byte(uint32_t page, uint32_t i) {
     return (uint8_t) (page * 31 + i * 7 + 1);
 }

@@ -34,8 +34,8 @@ static uint32_t regs_seen[2][REGS_N] __attribute__((used));
 static int regs_ran;
 
 /* Each worker loads the twelve registers, yields, and stores them back. The
- * other worker runs in between and loads its own values. If switch_context
- * fails to save or restore one register, a process can read the other process's value. */
+ * other worker runs between those steps and loads its own values. A broken
+ * switch_context lets a process read the other process's value. */
 #define REGS_WORKER(name, base, off)                                     \
     static void name(void) {                                             \
         __asm__ __volatile__(                                            \

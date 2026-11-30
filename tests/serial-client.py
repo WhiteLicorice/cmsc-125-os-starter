@@ -4,9 +4,9 @@
 # Stream the guest console over a Unix socket, and send the case input.
 #
 # The controller starts QEMU with a socket chardev in server mode. This client
-# connects, copies every byte the guest writes to the serial log, and sends the
-# input fixture once the guest prints the case begin record. A missing or empty
-# fixture sends nothing, so the case meets the deadline.
+# connects and copies every byte the guest writes to the serial log. It sends
+# the input fixture once the guest prints the case begin record. A missing or
+# empty fixture sends nothing, so the case meets the deadline.
 #
 # Usage: tests/serial-client.py --socket PATH --log PATH [--input PATH]
 
@@ -15,19 +15,22 @@ import socket
 import sys
 import time
 
+# Seconds to reach the QEMU socket, and seconds of silence before the client stops.
+CONNECT_TIMEOUT = 10.0
+IDLE_TIMEOUT = 120.0
+# The client sends the input after the guest prints this record.
+MARKER = b"KTEST BEGIN"
+
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--socket", required=True)
     parser.add_argument("--log", required=True)
     parser.add_argument("--input", default="")
-    parser.add_argument("--marker", default="KTEST BEGIN")
-    parser.add_argument("--connect-timeout", type=float, default=10.0)
-    parser.add_argument("--idle-timeout", type=float, default=120.0)
     args = parser.parse_args()
 
     sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-    deadline = time.monotonic() + args.connect_timeout
+    deadline = time.monotonic() + CONNECT_TIMEOUT
     while True:
         try:
             sock.connect(args.socket)
@@ -45,7 +48,6 @@ def main() -> int:
         except OSError:
             payload = b""
 
-    marker = args.marker.encode()
     seen = b""
     sent = False
     last = time.monotonic()
@@ -61,13 +63,13 @@ def main() -> int:
                 log.flush()
                 last = time.monotonic()
                 seen = (seen + data)[-4096:]
-                if not sent and marker in seen:
+                if not sent and MARKER in seen:
                     if payload:
                         sock.sendall(payload)
                     sent = True
             elif data == b"":
                 break
-            if time.monotonic() - last > args.idle_timeout:
+            if time.monotonic() - last > IDLE_TIMEOUT:
                 break
     sock.close()
     return 0

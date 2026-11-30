@@ -13,13 +13,13 @@
 # result in the test kernel. The controller recomputes the identity from the
 # same inputs, so a stale image never passes.
 #
-# A failed dependency scan, or a named dependency that cannot be read, is an
-# identity failure. The caller must stop. It must never compare an empty or
-# partial identity.
+# A failed dependency scan is an identity failure. So is a named dependency that
+# the script cannot read. The caller must stop. It must never compare an empty
+# or partial identity.
 #
 # CC is a command and its arguments as plain words, for example
-# "clang -Qunused-arguments". The command is word-split and globbing is off.
-# Quote characters inside CC are not interpreted.
+# "clang -Qunused-arguments". The script splits the command into words with
+# globbing off. It does not interpret quote characters inside CC.
 
 set -eu
 
@@ -42,13 +42,13 @@ fi
 # both sides see one dependency list.
 #
 # The scan writes its rules to files this script owns. The appended -MF comes
-# after the caller's flags, so it overrides an -MF the caller put in CC. One
-# invocation per source is required, because clang keeps only the last input of
-# a multi-source -MF file.
+# after the caller's flags, so it overrides an -MF the caller put in CC. The
+# script runs the compiler once per source, because clang keeps only the last
+# input of a multi-source -MF file.
 #
-# Run the compiler the way make does: an unquoted command, word-split, with
-# globbing off so a character in the value is not expanded. Keep the
-# diagnostic for the failure path, so a successful scan stays quiet.
+# Run the compiler the way make does: an unquoted command, split into words.
+# Globbing is off, so the shell does not expand a character in the value. Keep
+# the diagnostic for the failure path, so a successful scan stays quiet.
 depfile="$(mktemp "${TMPDIR:-/tmp}/build-id.deps.XXXXXX")"
 dep_one="$(mktemp "${TMPDIR:-/tmp}/build-id.one.XXXXXX")"
 dep_err="$(mktemp "${TMPDIR:-/tmp}/build-id.err.XXXXXX")"
