@@ -485,7 +485,8 @@ runs_stage4() {
     local name st
     if [ "${stage:-}" = "4" ]; then return 0; fi
     if [ -z "${case_name:-}" ]; then return 1; fi
-    while IFS="$(printf '\t')" read -r name st _ _ _ _ _; do
+    while IFS="$(printf '\t')" read -r name st _ _ _ _ _ ||
+        [ -n "${name:-}" ]; do
         [ -n "${name:-}" ] || continue
         case "$name" in \#*) continue ;; esac
         if [ "$name" = "$case_name" ]; then
@@ -529,9 +530,18 @@ if [ -n "$stage" ]; then
             ;;
     esac
     echo "stage: $stage"
-    while IFS="$(printf '\t')" read -r name st src want boots fault input; do
-        [ -n "${name:-}" ] || continue
-        case "$name" in \#*) continue ;; esac
+    # read fails on a last row with no final newline, but it still fills name.
+    while IFS="$(printf '\t')" read -r name st src want boots fault input ||
+        [ -n "${name:-}" ]; do
+        case "${name//[[:space:]]/}" in ''|\#*) continue ;; esac
+        # A row with spaces for tabs leaves these two fields wrong or empty.
+        case "$st" in [1-4]) ;; *) want="" ;; esac
+        case "$want" in
+            ''|*[!0-9]*)
+                echo "error: the manifest row '$name' needs tab-separated fields, with a stage from 1 to 4 and a number of assertions" >&2
+                exit 2
+                ;;
+        esac
         if [ "$st" -le "$stage" ]; then
             if ! valid_boots "${boots:-1}"; then
                 echo "error: the boots field for $name needs a positive integer (got '${boots:-}')" >&2

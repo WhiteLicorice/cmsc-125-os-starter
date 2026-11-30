@@ -50,6 +50,8 @@ probe_src="$root/tests/selftest/stale_probe.c"
 probe_bak="$harness_tmp/stale_probe.c"
 dollar_hdr="$root/tests/selftest/dollar\$name.h"
 dollar_bak="$harness_tmp/dollar_hdr"
+manifest_src="$root/tests/manifest.tsv"
+manifest_bak="$harness_tmp/manifest.tsv"
 
 kernel_mutated=0
 stale_mutated=0
@@ -58,6 +60,7 @@ linker_mutated=0
 space_header_mutated=0
 probe_mutated=0
 dollar_mutated=0
+manifest_mutated=0
 ran=0
 failures=0
 
@@ -89,6 +92,10 @@ restore() {
     if [ "$dollar_mutated" -eq 1 ] && [ -f "$dollar_bak" ]; then
         cp "$dollar_bak" "$dollar_hdr"
         dollar_mutated=0
+    fi
+    if [ "$manifest_mutated" -eq 1 ] && [ -f "$manifest_bak" ]; then
+        cp "$manifest_bak" "$manifest_src"
+        manifest_mutated=0
     fi
     rm -rf "$harness_tmp"
     rm -rf "$root/probe-build"
@@ -567,6 +574,42 @@ fixture_cc_args_check() {
 }
 fixture_cc_args_check
 
+# manifest_check LABEL ROW WANT_STATUS WANT_TEXT CONTROLLER_ARGS...
+# ROW replaces the manifest for one controller run, and printf expands its
+# escapes. The check wants that exit status and that text in the output.
+manifest_check() {
+    local label=$1 row=$2 want_rc=$3 want_text=$4 out rc
+    shift 4
+    ran=$((ran + 1))
+    cp "$manifest_src" "$manifest_bak"
+    manifest_mutated=1
+    printf '%b' "$row" > "$manifest_src"
+    out="$(bash "$ctrl" "$@" 2>&1)"
+    rc=$?
+    cp "$manifest_bak" "$manifest_src"
+    manifest_mutated=0
+    if [ "$rc" -eq "$want_rc" ] && printf '%s\n' "$out" | grep -qF -e "$want_text"; then
+        printf 'self-test %-24s %s\n' "$label" "exit $rc, $want_text"
+    else
+        printf 'self-test %-24s FAILED\n' "$label"
+        printf '    expected exit %s with: %s\n' "$want_rc" "$want_text"
+        printf '    got      exit %s: %s\n' "$rc" "$out"
+        failures=$((failures + 1))
+    fi
+}
+
+# An editor can save the last row with no final newline. That row must run.
+manifest_check manifest_no_newline \
+    'ordinary_panic\t1\ttests/selftest/ordinary_panic.c\t1\t1\t-\t-' \
+    0 'result: pass (1 cases)' --stage 1
+# A row with spaces for tabs must stop the run. It must never skip in silence.
+manifest_check manifest_spaces \
+    'ordinary_panic 1 tests/selftest/ordinary_panic.c 1 1 - -\n' \
+    2 'needs tab-separated fields' --stage 1
+manifest_check manifest_one_space \
+    'ordinary_panic\t1 tests/selftest/ordinary_panic.c\t1\t1\t-\t-\n' \
+    2 'needs tab-separated fields' --stage 1
+
 if [ -f "$root/shell.c" ]; then
     check bad_negative_no_completion "fail reason=no-completion" \
         --case bad_negative_no_completion \
@@ -648,6 +691,13 @@ if [ -f "$root/shell.c" ]; then
                 printf '    got      exit %s: %s\n' "$rc" "$out"
                 failures=$((failures + 1))
             fi
+
+            # A single stage 4 case needs the disk files too, also when its row
+            # is the last one and has no final newline.
+            manifest_check disk_stage4_last_row \
+                'stage4_fs\t4\ttests/cases/stage4_fs.c\t6\t1\t-\t-' \
+                2 'cannot build the test disk image' \
+                --case stage4_fs --source tests/cases/stage4_fs.c --assertions 6
         }
         if ! has_disk_sources; then stage3_disk_check; fi
     fi
