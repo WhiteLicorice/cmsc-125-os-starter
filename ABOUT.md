@@ -46,7 +46,7 @@ fails on a requirement of a stage above N.
 
 ## Requirements
 
-The gate runs on Ubuntu 24.04. On Windows, install WSL2 with Ubuntu 24.04 and
+The tests run on Ubuntu 24.04. On Windows, install WSL2 with Ubuntu 24.04 and
 run every command in WSL.
 
     sudo apt update
