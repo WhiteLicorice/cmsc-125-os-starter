@@ -59,7 +59,7 @@ On macOS, install Homebrew and the LLVM and QEMU formulae.
 The `-mac` targets set `CC` to Homebrew's clang, because Apple's `clang` has no
 32-bit RISC-V target. Each target also puts Homebrew's LLVM `bin` folder and
 Homebrew's `bin` folder ahead of `PATH`, so `ld.lld` and `llvm-objcopy` resolve.
-Run a `-mac` target in a fresh shell with no other setup.
+A `-mac` target needs no other shell setup.
 
     make build-mac
     make run-mac
