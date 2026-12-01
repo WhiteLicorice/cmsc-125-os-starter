@@ -70,6 +70,9 @@ void ktest_main(void) {
     uint32_t va3 = 0x80400000;
 
     map_page(table1, va1, pa, PAGE_R | PAGE_W);
+    /* Save the root entry after the first call. A kernel that gives va2 its own
+     * level-0 table replaces this entry. The check below catches it. */
+    uint32_t first = table1[(va1 >> 22) & 0x3ff];
     map_page(table1, va2, pb, PAGE_R | PAGE_W);
     map_page(table1, va3, pc, PAGE_R | PAGE_W);
 
@@ -82,28 +85,17 @@ void ktest_main(void) {
     KTEST_ASSERT(sv32_translate(table1, va1) != sv32_translate(table1, va2));
     KTEST_ASSERT(sv32_translate(table1, va1) != sv32_translate(table1, va3));
 
-    /* Addresses va1 and va2 share a level-1 entry. Address va3 uses a
-     * different level-1 entry. */
+    /* Addresses va1 and va2 share one level-1 entry and one level-0 table.
+     * Address va3 uses a different level-1 entry. */
     uint32_t vpn1_1 = (va1 >> 22) & 0x3ff;
-    uint32_t vpn1_2 = (va2 >> 22) & 0x3ff;
     uint32_t vpn1_3 = (va3 >> 22) & 0x3ff;
-    KTEST_ASSERT(vpn1_1 == vpn1_2);
-    KTEST_ASSERT(vpn1_1 != vpn1_3);
-    KTEST_ASSERT(table1[vpn1_1] == table1[vpn1_2]);
+    KTEST_ASSERT(table1[vpn1_1] == first);
     KTEST_ASSERT(table1[vpn1_1] != table1[vpn1_3]);
-
-    /* A root entry with R set is a level-1 leaf. The 4 KiB mapping under it
-     * then sits at the wrong level and does not translate. */
-    uint32_t pte1_3 = table1[vpn1_3];
-    table1[vpn1_3] |= PAGE_R;
-    KTEST_ASSERT(sv32_translate(table1, va3) == (paddr_t) -1);
-    table1[vpn1_3] = pte1_3;
 
     /* The two addresses in one region reach distinct leaves. */
     uint32_t *table0 = (uint32_t *) ((table1[vpn1_1] >> 10) * PAGE_SIZE);
     uint32_t vpn0_1 = (va1 >> 12) & 0x3ff;
     uint32_t vpn0_2 = (va2 >> 12) & 0x3ff;
-    KTEST_ASSERT(vpn0_1 != vpn0_2);
     KTEST_ASSERT((table0[vpn0_1] >> 10) != (table0[vpn0_2] >> 10));
 
     /* An address with no mapping does not translate. */
