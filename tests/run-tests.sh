@@ -16,8 +16,8 @@
 # The controller builds first, every time, unless the caller passes --no-build.
 # The self-test that detects a stale image uses --no-build.
 #
-# The verdict comes from tests/parse-log.awk, which reads the structure of the
-# whole transcript. The controller only decides when to stop QEMU.
+# The verdict comes from tests/parse-log.awk, which reads the whole transcript.
+# The controller stops QEMU and reports a failed identity, build, or launch.
 
 set -u
 
@@ -534,7 +534,8 @@ if [ -n "$stage" ]; then
     while IFS="$(printf '\t')" read -r name st src want boots fault input ||
         [ -n "${name:-}" ]; do
         case "${name//[[:space:]]/}" in ''|\#*) continue ;; esac
-        # A row with spaces for tabs leaves these two fields wrong or empty.
+        # A row with spaces for tabs leaves the stage or the assertion count
+        # wrong or empty.
         case "$st" in [1-4]) ;; *) want="" ;; esac
         case "$want" in
             ''|*[!0-9]*)
