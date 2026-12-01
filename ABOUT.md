@@ -179,10 +179,10 @@ and the count in `tests/manifest.tsv`. Malformed, duplicate, or out-of-order rec
 the case. Records after a panic also fail. A panic ends the transcript. A positive case
 passes only with no failed assertion.
 
-The build identity hashes the compiler dependency list, linker script `kernel.ld`,
-selected case path, and compiler flags. The dependency list includes each file
-the compiler reads. That includes headers beside the case and headers with spaces
-in their names. The Makefile embeds the identity in the test
+The build identity hashes the contents of every file the compiler reads, the
+linker script `kernel.ld`, the selected case path, and the compiler flags. The
+dependency list holds those files. It includes headers beside the case and
+headers whose path holds a space. The Makefile embeds the identity in the test
 kernel and the controller recomputes it from the same inputs, so a stale image
 never passes. The controller rebuilds the test kernel for every boot. A
 failed dependency scan stops the case with `fail reason=build-identity`. The

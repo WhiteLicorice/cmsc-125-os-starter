@@ -6,12 +6,12 @@
 #
 # Usage: tests/build-id.sh [CASE_SOURCE] [FLAGS] [CC]
 #
-# The identity covers the compiler dependency list, the linker script
-# kernel.ld, the compiler flags, and the selected case path. The dependency
-# list includes every file the compiler reads, including a header beside the
-# selected case and a header whose name holds a space. The Makefile embeds the
-# result in the test kernel. The controller recomputes the identity from the
-# same inputs, so a stale image never passes.
+# The identity hashes the contents of every file the compiler reads, the linker
+# script kernel.ld, the compiler flags, and the selected case path. The
+# dependency list names the files the compiler reads. It includes a header
+# beside the selected case and a header whose name holds a space. The Makefile
+# embeds the result in the test kernel. The controller recomputes the identity
+# from the same inputs, so a stale image never passes.
 #
 # A failed dependency scan is an identity failure. So is a named dependency that
 # the script cannot read. The caller must stop. It must never compare an empty
